@@ -11,15 +11,14 @@ import java.nio.channels.FileChannel
 
 data class Prediction(val label: String, val confidence: Float, val isDemo: Boolean)
 
-/**
- * Uses assets/plant_model.tflite + assets/labels.txt when present.
- * If they are missing, falls back to a simple colour-based DEMO analysis so the app still runs.
- */
 class LeafClassifier(context: Context) {
 
     private var interpreter: Interpreter? = null
     private var labels: List<String> = emptyList()
     private val inputSize = 224
+
+    var loadError: String? = null
+        private set
 
     val hasModel: Boolean get() = interpreter != null && labels.isNotEmpty()
 
@@ -30,9 +29,15 @@ class LeafClassifier(context: Context) {
             val buffer = channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength)
             interpreter = Interpreter(buffer)
             labels = context.assets.open("labels.txt").bufferedReader().readLines().filter { it.isNotBlank() }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             interpreter = null
             labels = emptyList()
+            val files = try {
+                context.assets.list("")?.joinToString() ?: "none"
+            } catch (x: Exception) {
+                "?"
+            }
+            loadError = (e.message ?: e.javaClass.simpleName).take(220) + " | assets: " + files
         }
     }
 
