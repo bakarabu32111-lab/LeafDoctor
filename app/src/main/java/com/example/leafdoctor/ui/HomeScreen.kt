@@ -123,7 +123,8 @@ fun HomeScreen(vm: ScanViewModel, onResult: (Long) -> Unit, onHistory: () -> Uni
                     ) {
                         Text(
                             "Demo mode: no AI model file found in the app, so a simple colour-based estimate is used. " +
-                                "Add plant_model.tflite and labels.txt to app/src/main/assets for real disease detection.",
+                                "Add plant_model.tflite and labels.txt to app/src/main/assets for real disease detection." +
+    (vm.loadError?.let { "\n\nReason: $it" } ?: ""),
                             Modifier.padding(14.dp),
                             fontSize = 13.sp,
                             color = Warn
