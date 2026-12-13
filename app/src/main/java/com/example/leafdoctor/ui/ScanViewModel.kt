@@ -27,6 +27,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     val isAnalyzing = mutableStateOf(false)
     val error = mutableStateOf<String?>(null)
     val usingModel: Boolean get() = classifier.hasModel
+    val loadError: String? get() = classifier.loadError
 
     fun analyze(uri: Uri, onDone: (Long) -> Unit) {
         viewModelScope.launch {
